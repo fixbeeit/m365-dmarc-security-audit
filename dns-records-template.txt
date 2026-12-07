@@ -1,0 +1,28 @@
+# Microsoft 365 DNS Records Template
+# Maintained by FixBee IT Services (https://www.fixbeeit.com/) - Dubai, UAE
+# Replace <domain.com> and <tenant-domain> with your verified Microsoft 365 domain values.
+
+# 1. MX Record (Mail Routing)
+# Type: MX | Host: @ | Priority: 0 | Value: <domain-com>.mail.protection.outlook.com
+
+# 2. SPF Record (Sender Policy Framework)
+# Type: TXT | Host: @ | TTL: 3600
+v=spf1 include:spf.protection.outlook.com -all
+
+# 3. Autodiscover Record
+# Type: CNAME | Host: autodiscover | TTL: 3600
+autodiscover.outlook.com
+
+# 4. DKIM Records (DomainKeys Identified Mail)
+# Enable in Microsoft 365 Defender -> Email & collaboration -> Policies -> Threat policies -> Email authentication -> DKIM
+# Type: CNAME | Host: selector1._domainkey | TTL: 3600
+selector1-<domain-com>._domainkey.<tenant-domain>.onmicrosoft.com
+# Type: CNAME | Host: selector2._domainkey | TTL: 3600
+selector2-<domain-com>._domainkey.<tenant-domain>.onmicrosoft.com
+
+# 5. DMARC Record (Start with p=none for monitoring, then move to p=quarantine / p=reject)
+# Type: TXT | Host: _dmarc | TTL: 3600
+# Monitoring phase:
+v=DMARC1; p=none; rua=mailto:dmarc-reports@<domain.com>; fo=1
+# Enforcement phase (recommended once SPF & DKIM pass for all legitimate senders):
+# v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@<domain.com>; adkim=r; aspf=r; fo=1
